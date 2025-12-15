@@ -1,0 +1,1203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cardiac Symptom Analyzer | Cardio AI</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #ccfaf5 0%, #e0f2ff 50%, #e0faff 100%);
+            color: #2c3e50;
+            line-height: 1.6;
+        }
+
+        .header {
+            background: white;
+            padding: 1.5rem 2rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo-container {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #33a39c 0%, #00b8c4 100%);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+        }
+
+        .header-title {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header-title h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #145761;
+        }
+
+        .header-title p {
+            font-size: 0.9rem;
+            color: #33a39c;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.25rem;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #33a39c 0%, #00b8c4 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(51, 163, 156, 0.4);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #667085 0%, #596673 100%);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 112, 133, 0.4);
+        }
+
+        .tabs {
+            background: white;
+            display: flex;
+            border-bottom: 2px solid #e8ecf1;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 1rem;
+            text-align: center;
+            font-weight: 600;
+            color: #33a39c;
+            background: white;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+        }
+
+        .tab:hover:not(:disabled) {
+            background: #f8fafc;
+        }
+
+        .tab.active {
+            background: #33a39c;
+            color: white;
+            border-bottom-color: #00b8c4;
+        }
+
+        .tab:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .quick-test-section {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .quick-test-header {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            color: #145761;
+            font-weight: 700;
+        }
+
+        .preset-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 0.75rem;
+        }
+
+        .preset-btn {
+            padding: 0.75rem 1rem;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .preset-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .preset-heart-attack {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        }
+
+        .preset-heart-failure {
+            background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+        }
+
+        .preset-atrial-fib {
+            background: linear-gradient(135deg, #a855f7 0%, #9333ea 100%);
+        }
+
+        .preset-pulmonary {
+            background: linear-gradient(135deg, #ec4899 0%, #db2777 100%);
+        }
+
+        .symptom-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .symptom-section {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            position: relative;
+        }
+
+        .symptom-section::before {
+            content: '';
+            position: absolute;
+            left: -3px;
+            top: 0;
+            bottom: 0;
+            width: 6px;
+            border-radius: 10px 0 0 10px;
+        }
+
+        .symptom-section.chest::before { background: #ef4444; }
+        .symptom-section.respiratory::before { background: #3b82f6; }
+        .symptom-section.general::before { background: #eab308; }
+        .symptom-section.cardiac::before { background: #a855f7; }
+
+        .symptom-section h3 {
+            color: #145761;
+            margin-bottom: 1rem;
+            font-weight: 700;
+        }
+
+        .symptom-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .symptom-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.5rem;
+            border-radius: 6px;
+            transition: background 0.2s;
+        }
+
+        .symptom-item:hover {
+            background: #f8fafc;
+        }
+
+        .symptom-item label {
+            font-size: 0.9rem;
+            color: #27878c;
+            cursor: pointer;
+            flex: 1;
+        }
+
+        .toggle-switch {
+            width: 44px;
+            height: 24px;
+            background: #e8ecf1;
+            border-radius: 12px;
+            position: relative;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .toggle-switch::before {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            top: 2px;
+            left: 2px;
+            transition: transform 0.3s;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        input[type="checkbox"]:checked + .toggle-switch {
+            background: #33a39c;
+        }
+
+        input[type="checkbox"]:checked + .toggle-switch::before {
+            transform: translateX(20px);
+        }
+
+        input[type="checkbox"] {
+            display: none;
+        }
+
+        .select-wrapper {
+            margin-bottom: 1rem;
+        }
+
+        .select-label {
+            display: block;
+            font-size: 0.85rem;
+            color: #27878c;
+            margin-bottom: 0.5rem;
+        }
+
+        select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #33a39c;
+            border-radius: 8px;
+            background: white;
+            color: #145761;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+
+        .results-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        .results-panel {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            position: relative;
+        }
+
+        .results-panel::before {
+            content: '';
+            position: absolute;
+            top: -3px;
+            left: 0;
+            right: 0;
+            height: 6px;
+            border-radius: 10px 10px 0 0;
+        }
+
+        .results-panel.original::before {
+            background: #94a3b8;
+        }
+
+        .results-panel.enhanced::before {
+            background: #33a39c;
+        }
+
+        .results-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .results-header h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .results-panel.original h2 {
+            color: #64748b;
+        }
+
+        .results-panel.enhanced h2 {
+            color: #145761;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 2rem;
+            color: #94a3b8;
+        }
+
+        .condition-card {
+            background: #f8fafc;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .condition-card.original {
+            background: rgba(148, 163, 184, 0.1);
+        }
+
+        .condition-card.enhanced {
+            background: linear-gradient(135deg, #f0fffe 0%, #e0faff 100%);
+            border: 1px solid #33a39c;
+        }
+
+        .condition-name {
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .condition-card.original .condition-name {
+            color: #475569;
+        }
+
+        .condition-card.enhanced .condition-name {
+            color: #145761;
+        }
+
+        .condition-symptoms {
+            font-size: 0.85rem;
+            color: #64748b;
+            line-height: 1.5;
+        }
+
+        .immediate-alert {
+            background: rgba(239, 68, 68, 0.1);
+            border: 2px solid #ef4444;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            color: #991b1b;
+            font-weight: 700;
+        }
+
+        .primary-concern {
+            background: linear-gradient(135deg, #f0fffe 0%, #e0faff 100%);
+            border: 2px solid #33a39c;
+            border-radius: 8px;
+            padding: 1.25rem;
+            margin-bottom: 1rem;
+        }
+
+        .primary-concern-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.75rem;
+        }
+
+        .primary-label {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: #145761;
+            letter-spacing: 0.5px;
+        }
+
+        .urgency-badge {
+            padding: 0.35rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            font-weight: 700;
+        }
+
+        .urgency-critical {
+            background: rgba(239, 68, 68, 0.1);
+            color: #991b1b;
+        }
+
+        .urgency-high {
+            background: rgba(249, 115, 22, 0.1);
+            color: #c2410c;
+        }
+
+        .urgency-moderate {
+            background: rgba(234, 179, 8, 0.1);
+            color: #a16207;
+        }
+
+        .primary-condition-name {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #145761;
+            margin-bottom: 0.5rem;
+        }
+
+        .condition-score {
+            font-size: 0.85rem;
+            color: #00b8c4;
+        }
+
+        .prioritized-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .prioritized-item {
+            background: #f0fffe;
+            border: 1px solid #33a39c;
+            border-radius: 8px;
+            padding: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .prioritized-name {
+            font-weight: 600;
+            color: #145761;
+        }
+
+        .insights-container {
+            background: white;
+            border-radius: 10px;
+            padding: 2rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .insights-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 2rem;
+            color: #145761;
+        }
+
+        .insights-header h2 {
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        .insights-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .insight-card {
+            padding: 1.5rem;
+            border-radius: 8px;
+            position: relative;
+        }
+
+        .insight-card::before {
+            content: '';
+            position: absolute;
+            left: -3px;
+            top: 0;
+            bottom: 0;
+            width: 6px;
+            border-radius: 8px 0 0 8px;
+        }
+
+        .insight-card.green {
+            background: rgba(16, 185, 129, 0.1);
+        }
+
+        .insight-card.green::before {
+            background: #10b981;
+        }
+
+        .insight-card.blue {
+            background: rgba(59, 130, 246, 0.1);
+        }
+
+        .insight-card.blue::before {
+            background: #3b82f6;
+        }
+
+        .insight-card.orange {
+            background: rgba(249, 115, 22, 0.1);
+        }
+
+        .insight-card.orange::before {
+            background: #f97316;
+        }
+
+        .insight-title {
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .insight-card.green .insight-title {
+            color: #047857;
+        }
+
+        .insight-card.blue .insight-title {
+            color: #1e40af;
+        }
+
+        .insight-card.orange .insight-title {
+            color: #c2410c;
+        }
+
+        .insight-description {
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        .insight-card.green .insight-description {
+            color: #059669;
+        }
+
+        .insight-card.blue .insight-description {
+            color: #2563eb;
+        }
+
+        .insight-card.orange .insight-description {
+            color: #ea580c;
+        }
+
+        @media (max-width: 768px) {
+            .results-container {
+                grid-template-columns: 1fr;
+            }
+
+            .symptom-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .header-actions {
+                width: 100%;
+                justify-content: stretch;
+            }
+
+            .btn {
+                flex: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="header-content">
+            <div class="header-left">
+                <div class="logo-container">❤️</div>
+                <div class="header-title">
+                    <h1>Cardiac Symptom Analyzer</h1>
+                    <p>Compare Original vs Enhanced Diagnostic Versions</p>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-primary" onclick="analyzeSymptoms()">
+                    <span>⚡</span>
+                    <span>Analyze</span>
+                </button>
+                <button class="btn btn-secondary" onclick="resetForm()">
+                    <span>↻</span>
+                    <span>Reset</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+        <button class="tab active" onclick="switchTab(0)">Symptom Input</button>
+        <button class="tab" id="tab-results" onclick="switchTab(1)" disabled>Results Comparison</button>
+        <button class="tab" id="tab-insights" onclick="switchTab(2)" disabled>Key Insights</button>
+    </div>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Tab 1: Symptom Input -->
+        <div class="tab-content active" id="content-0">
+            <!-- Quick Test Cases -->
+            <div class="quick-test-section">
+                <div class="quick-test-header">
+                    <span>⚡</span>
+                    <h3>Quick Test Cases</h3>
+                </div>
+                <div class="preset-buttons">
+                    <button class="preset-btn preset-heart-attack" onclick="loadPreset('heartAttack')">Heart Attack</button>
+                    <button class="preset-btn preset-heart-failure" onclick="loadPreset('heartFailure')">Heart Failure</button>
+                    <button class="preset-btn preset-atrial-fib" onclick="loadPreset('atrialFib')">Atrial Fibrillation</button>
+                    <button class="preset-btn preset-pulmonary" onclick="loadPreset('pulmonaryEdema')">Pulmonary Edema</button>
+                </div>
+            </div>
+
+            <!-- Symptom Sections -->
+            <div class="symptom-grid">
+                <!-- Chest & Pain -->
+                <div class="symptom-section chest">
+                    <h3>Chest & Pain</h3>
+                    <div class="symptom-group">
+                        <div class="select-wrapper">
+                            <label class="select-label">Chest Pain Type</label>
+                            <select id="chestPain">
+                                <option value="">None</option>
+                                <option value="crushing">Crushing</option>
+                                <option value="pressure">Pressure</option>
+                                <option value="tightness">Tightness</option>
+                                <option value="burning">Burning</option>
+                            </select>
+                        </div>
+                        <div class="symptom-item">
+                            <label for="painRadiatingArm">Pain radiating to arm</label>
+                            <input type="checkbox" id="painRadiatingArm">
+                            <label for="painRadiatingArm" class="toggle-switch"></label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Respiratory -->
+                <div class="symptom-section respiratory">
+                    <h3>Respiratory</h3>
+                    <div class="symptom-group">
+                        <div class="symptom-item">
+                            <label for="shortnessOfBreath">Shortness of breath</label>
+                            <input type="checkbox" id="shortnessOfBreath">
+                            <label for="shortnessOfBreath" class="toggle-switch"></label>
+                        </div>
+                        <div class="symptom-item">
+                            <label for="suddenSevereShortness">Sudden severe SOB</label>
+                            <input type="checkbox" id="suddenSevereShortness">
+                            <label for="suddenSevereShortness" class="toggle-switch"></label>
+                        </div>
+                        <div class="symptom-item">
+                            <label for="persistentCough">Persistent cough</label>
+                            <input type="checkbox" id="persistentCough">
+                            <label for="persistentCough" class="toggle-switch"></label>
+                        </div>
+                        <div class="symptom-item">
+                            <label for="coughWithWhitePinkMucus">Cough with mucus</label>
+                            <input type="checkbox" id="coughWithWhitePinkMucus">
+                            <label for="coughWithWhitePinkMucus" class="toggle-switch"></label>
+                        </div>
+                        <div class="symptom-item">
+                            <label for="coughingUpPinkFrothyMucus">Pink frothy mucus</label>
+                            <input type="checkbox" id="coughingUpPinkFrothyMucus">
+                            <label for="coughingUpPinkFrothyMucus" class="toggle-switch"></label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- General -->
+                <div class="symptom-section general">
+                    <h3>General Symptoms</h3>
+                    <div class="symptom-group">
+                        <div class="symptom-item">
+                            <label for="nausea">Nausea</label>
+                            <input type="checkbox" id="nausea">
+                            <label for="nausea" class="toggle-switch"></label>
+                        </div>
+                        <div class="symptom-item">
+                            <label for="vomiting">Vomiting</label>
+                            <input type="checkbox" id="vomiting">
+                            <label for="vomiting" class="toggle-switch"></label>
+                        </div>
+                        <div class="symptom-item">
+                            <label for="sweating">Sweating</label>
+                            <input type="checkbox" id="sweating">
+                            <label for="sweating" class="toggle-switch"></label>
+                        </div>
+                        <div class="symptom-item">
+                            <label for="dizziness">Dizziness</label>
+                            <input type="checkbox" id="dizziness">
+                            <label for="dizziness" class="toggle-switch"></label>
+                        </div>
+                        <div class="symptom-item">
+                            <label for="fatigue">Fatigue</label>
+                            <input type="checkbox" id="fatigue">
+                            <label for="fatigue" class="toggle-switch"></label>
+                        </div>
+                        <div class="symptom-item">
+                            <label for="weakness">Weakness</label>
+                            <input type="checkbox" id="weakness">
+                            <label for="weakness" class="toggle-switch"></label>
+                        </div>
+                        <div class="symptom-item">
+                            <label for="swellingAnklesFeetLegs">Swelling (ankles/feet/legs)</label>
+                            <input type="checkbox" id="swellingAnklesFeetLegs">
+                            <label for="swellingAnklesFeetLegs" class="toggle-switch"></label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cardiac Rhythm -->
+                <div class="symptom-section cardiac">
+                    <h3>Cardiac Rhythm</h3>
+                    <div class="symptom-group">
+                        <div class="symptom-item">
+                            <label for="palpitations">Palpitations</label>
+                            <input type="checkbox" id="palpitations">
+                            <label for="palpitations" class="toggle-switch"></label>
+                        </div>
+                        <div class="symptom-item">
+                            <label for="racingHeartbeat">Racing heartbeat</label>
+                            <input type="checkbox" id="racingHeartbeat">
+                            <label for="racingHeartbeat" class="toggle-switch"></label>
+                        </div>
+                        <div class="symptom-item">
+                            <label for="irregularRapidHeartbeat">Irregular rapid (AFib)</label>
+                            <input type="checkbox" id="irregularRapidHeartbeat">
+                            <label for="irregularRapidHeartbeat" class="toggle-switch"></label>
+                        </div>
+                        <div class="symptom-item">
+                            <label for="fainting">Fainting</label>
+                            <input type="checkbox" id="fainting">
+                            <label for="fainting" class="toggle-switch"></label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 2: Results Comparison -->
+        <div class="tab-content" id="content-1">
+            <div class="results-container">
+                <!-- Original Results -->
+                <div class="results-panel original">
+                    <div class="results-header">
+                        <span style="font-size: 1.5rem;">🛡️</span>
+                        <h2>Original</h2>
+                    </div>
+                    <div id="original-results">
+                        <div class="no-results">No conditions detected</div>
+                    </div>
+                </div>
+
+                <!-- Enhanced Results -->
+                <div class="results-panel enhanced">
+                    <div class="results-header">
+                        <span style="font-size: 1.5rem;">📈</span>
+                        <h2>Enhanced</h2>
+                    </div>
+                    <div id="enhanced-results">
+                        <div class="no-results">No conditions detected</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 3: Key Insights -->
+        <div class="tab-content" id="content-2">
+            <div class="insights-container">
+                <div class="insights-header">
+                    <span style="font-size: 1.8rem;">📊</span>
+                    <h2>Key Improvements</h2>
+                </div>
+                <div class="insights-grid">
+                    <div class="insight-card green">
+                        <h3 class="insight-title">Prioritization</h3>
+                        <p class="insight-description">Shows primary concern first instead of listing all conditions equally. This helps clinicians focus on the most critical diagnosis requiring immediate attention.</p>
+                    </div>
+                    <div class="insight-card blue">
+                        <h3 class="insight-title">Severity Scoring</h3>
+                        <p class="insight-description">Weighted symptoms based on clinical significance (1-10 points). Critical symptoms like crushing chest pain receive maximum weight, while general symptoms receive lower scores.</p>
+                    </div>
+                    <div class="insight-card orange">
+                        <h3 class="insight-title">Urgency Levels</h3>
+                        <p class="insight-description">CRITICAL, HIGH, MODERATE classification guides triage decisions. Helps emergency departments prioritize patient care based on symptom severity and combination.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Symptom weights for enhanced analysis
+        const symptomWeights = {
+            "crushing_chest_pain": 10,
+            "sudden_severe_shortness_of_breath": 10,
+            "coughing_up_pink_frothy_mucus": 9,
+            "pain_radiating_arm": 8,
+            "chest_pain_pressure": 8,
+            "irregular_rapid_heartbeat": 7,
+            "fainting": 7,
+            "palpitations": 5,
+            "persistent_cough_with_mucus": 5,
+            "swelling_ankles_feet_legs": 5,
+            "racing_heartbeat": 5,
+            "shortness_of_breath": 4,
+            "sweating": 3,
+            "nausea": 3,
+            "dizziness": 3,
+            "fatigue": 2
+        };
+
+        let currentTab = 0;
+        let analysisResults = null;
+
+        // Tab switching
+        function switchTab(tabIndex) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            // Show selected tab
+            document.getElementById(`content-${tabIndex}`).classList.add('active');
+            document.querySelectorAll('.tab')[tabIndex].classList.add('active');
+            currentTab = tabIndex;
+        }
+
+        // Get symptom values
+        function getSymptoms() {
+            return {
+                chestPain: document.getElementById('chestPain').value,
+                painRadiatingArm: document.getElementById('painRadiatingArm').checked,
+                shortnessOfBreath: document.getElementById('shortnessOfBreath').checked,
+                nausea: document.getElementById('nausea').checked,
+                vomiting: document.getElementById('vomiting').checked,
+                sweating: document.getElementById('sweating').checked,
+                dizziness: document.getElementById('dizziness').checked,
+                fatigue: document.getElementById('fatigue').checked,
+                weakness: document.getElementById('weakness').checked,
+                swellingAnklesFeetLegs: document.getElementById('swellingAnklesFeetLegs').checked,
+                persistentCough: document.getElementById('persistentCough').checked,
+                coughWithWhitePinkMucus: document.getElementById('coughWithWhitePinkMucus').checked,
+                suddenSevereShortness: document.getElementById('suddenSevereShortness').checked,
+                coughingUpPinkFrothyMucus: document.getElementById('coughingUpPinkFrothyMucus').checked,
+                palpitations: document.getElementById('palpitations').checked,
+                racingHeartbeat: document.getElementById('racingHeartbeat').checked,
+                irregularRapidHeartbeat: document.getElementById('irregularRapidHeartbeat').checked,
+                fainting: document.getElementById('fainting').checked
+            };
+        }
+
+        // Original analysis (simple matching)
+        function analyzeOriginal(symptoms) {
+            const results = {};
+
+            // Heart Attack
+            const haSymptoms = [];
+            if (['crushing', 'tightness', 'pressure'].includes(symptoms.chestPain.toLowerCase())) {
+                haSymptoms.push('chest_pain');
+            }
+            if (symptoms.painRadiatingArm) haSymptoms.push('pain_radiating_arm');
+            if (symptoms.shortnessOfBreath) haSymptoms.push('shortness_of_breath');
+            if (symptoms.nausea || symptoms.vomiting) haSymptoms.push('nausea/vomiting');
+            if (symptoms.sweating) haSymptoms.push('sweating');
+            if (symptoms.dizziness) haSymptoms.push('dizziness');
+            if (haSymptoms.length > 0) results['Heart Attack'] = haSymptoms;
+
+            // Heart Failure
+            const hfSymptoms = [];
+            if (symptoms.shortnessOfBreath) hfSymptoms.push('shortness_of_breath');
+            if (symptoms.fatigue || symptoms.weakness) hfSymptoms.push('fatigue/weakness');
+            if (symptoms.swellingAnklesFeetLegs) hfSymptoms.push('swelling_ankles_feet_legs');
+            if (symptoms.persistentCough && symptoms.coughWithWhitePinkMucus) {
+                hfSymptoms.push('persistent_cough_with_mucus');
+            }
+            if (hfSymptoms.length > 0) results['Heart Failure'] = hfSymptoms;
+
+            // Cardiac Arrhythmia
+            const arSymptoms = [];
+            if (symptoms.palpitations) arSymptoms.push('palpitations');
+            if (symptoms.racingHeartbeat) arSymptoms.push('racing_heartbeat');
+            if (symptoms.fainting) arSymptoms.push('fainting');
+            if (symptoms.irregularRapidHeartbeat) {
+                arSymptoms.push('irregular_rapid_heartbeat');
+                results['Atrial Fibrillation'] = [...arSymptoms];
+            }
+            if (arSymptoms.length > 0) results['Cardiac Arrhythmia'] = arSymptoms;
+
+            return results;
+        }
+
+        // Enhanced analysis (with scoring and prioritization)
+        function analyzeEnhanced(symptoms) {
+            const allConditions = {};
+
+            // Heart Attack
+            const haSymptoms = [];
+            if (symptoms.chestPain.toLowerCase() === 'crushing') {
+                haSymptoms.push('crushing_chest_pain');
+            } else if (['tightness', 'pressure'].includes(symptoms.chestPain.toLowerCase())) {
+                haSymptoms.push('chest_pain_pressure');
+            }
+            if (symptoms.painRadiatingArm) haSymptoms.push('pain_radiating_arm');
+            if (symptoms.shortnessOfBreath) haSymptoms.push('shortness_of_breath');
+            if (symptoms.nausea || symptoms.vomiting) haSymptoms.push('nausea');
+            if (symptoms.sweating) haSymptoms.push('sweating');
+            if (symptoms.dizziness) haSymptoms.push('dizziness');
+
+            const haScore = calculateScore(haSymptoms);
+            const haUrgency = haScore >= 15 ? 'CRITICAL' : haScore >= 8 ? 'HIGH' : 'MODERATE';
+            allConditions['Heart Attack'] = {
+                symptoms: haSymptoms,
+                score: haScore,
+                urgency: haUrgency
+            };
+
+            // Heart Failure
+            const hfSymptoms = [];
+            if (symptoms.shortnessOfBreath) hfSymptoms.push('shortness_of_breath');
+            if (symptoms.fatigue || symptoms.weakness) hfSymptoms.push('fatigue');
+            if (symptoms.swellingAnklesFeetLegs) hfSymptoms.push('swelling_ankles_feet_legs');
+            if (symptoms.persistentCough && symptoms.coughWithWhitePinkMucus) {
+                hfSymptoms.push('persistent_cough_with_mucus');
+            }
+            if (symptoms.suddenSevereShortness) hfSymptoms.push('sudden_severe_shortness_of_breath');
+            if (symptoms.coughingUpPinkFrothyMucus) hfSymptoms.push('coughing_up_pink_frothy_mucus');
+
+            const hfScore = calculateScore(hfSymptoms);
+            const hfUrgency = hfScore >= 10 ? 'CRITICAL' : hfScore >= 8 ? 'HIGH' : 'MODERATE';
+            allConditions['Heart Failure'] = {
+                symptoms: hfSymptoms,
+                score: hfScore,
+                urgency: hfUrgency
+            };
+
+            // Cardiac Arrhythmia
+            const arSymptoms = [];
+            if (symptoms.palpitations) arSymptoms.push('palpitations');
+            if (symptoms.racingHeartbeat) arSymptoms.push('racing_heartbeat');
+            if (symptoms.fainting) arSymptoms.push('fainting');
+            if (symptoms.irregularRapidHeartbeat) arSymptoms.push('irregular_rapid_heartbeat');
+
+            const arScore = calculateScore(arSymptoms);
+            const arUrgency = arScore >= 12 ? 'CRITICAL' : arScore >= 7 ? 'HIGH' : 'MODERATE';
+            allConditions['Cardiac Arrhythmia'] = {
+                symptoms: arSymptoms,
+                score: arScore,
+                urgency: arUrgency,
+                subtype: symptoms.irregularRapidHeartbeat ? 'Atrial Fibrillation' : null
+            };
+
+            // Prioritize conditions
+            const prioritized = Object.entries(allConditions)
+                .filter(([_, result]) => result.symptoms.length > 0)
+                .map(([condition, result]) => ({ condition, result }))
+                .sort((a, b) => b.result.score - a.result.score);
+
+            const primaryConcern = prioritized.length > 0 ? prioritized[0] : null;
+            const requiresImmediate = prioritized.some(p => p.result.score >= 15);
+
+            return {
+                allConditions,
+                prioritized,
+                primaryConcern,
+                requiresImmediate
+            };
+        }
+
+        // Calculate weighted score
+        function calculateScore(symptoms) {
+            return symptoms.reduce((sum, symptom) => sum + (symptomWeights[symptom] || 1), 0);
+        }
+
+        // Analyze symptoms
+        function analyzeSymptoms() {
+            const symptoms = getSymptoms();
+            const originalResults = analyzeOriginal(symptoms);
+            const enhancedResults = analyzeEnhanced(symptoms);
+
+            // Display original results
+            displayOriginalResults(originalResults);
+
+            // Display enhanced results
+            displayEnhancedResults(enhancedResults);
+
+            // Enable results tabs
+            document.getElementById('tab-results').disabled = false;
+            document.getElementById('tab-insights').disabled = false;
+
+            // Switch to results tab
+            switchTab(1);
+
+            // Store results
+            analysisResults = { original: originalResults, enhanced: enhancedResults };
+        }
+
+        // Display original results
+        function displayOriginalResults(results) {
+            const container = document.getElementById('original-results');
+            
+            if (Object.keys(results).length === 0) {
+                container.innerHTML = '<div class="no-results">No conditions detected</div>';
+                return;
+            }
+
+            let html = '';
+            for (const [condition, symptoms] of Object.entries(results).sort()) {
+                html += `
+                    <div class="condition-card original">
+                        <div class="condition-name">${condition}</div>
+                        <div class="condition-symptoms">Symptoms: ${symptoms.join(', ')}</div>
+                    </div>
+                `;
+            }
+
+            container.innerHTML = html;
+        }
+
+        // Display enhanced results
+        function displayEnhancedResults(results) {
+            const container = document.getElementById('enhanced-results');
+
+            if (!results.primaryConcern) {
+                container.innerHTML = '<div class="no-results">No conditions detected</div>';
+                return;
+            }
+
+            let html = '';
+
+            // Immediate attention alert
+            if (results.requiresImmediate) {
+                html += `
+                    <div class="immediate-alert">
+                        <span style="font-size: 1.5rem;">⚠️</span>
+                        <span>IMMEDIATE ATTENTION REQUIRED</span>
+                    </div>
+                `;
+            }
+
+            // Primary concern
+            if (results.primaryConcern) {
+                const { condition, result } = results.primaryConcern;
+                html += `
+                    <div class="primary-concern">
+                        <div class="primary-concern-header">
+                            <span class="primary-label">PRIMARY CONCERN</span>
+                            <span class="urgency-badge urgency-${result.urgency.toLowerCase()}">${result.urgency}</span>
+                        </div>
+                        <div class="primary-condition-name">${condition}</div>
+                        <div class="condition-score">Score: ${result.score} | Symptoms: ${result.symptoms.length}</div>
+                    </div>
+                `;
+            }
+
+            // Prioritized list
+            if (results.prioritized.length > 0) {
+                html += '<div class="prioritized-list">';
+                results.prioritized.forEach((item, idx) => {
+                    html += `
+                        <div class="prioritized-item">
+                            <span class="prioritized-name">${idx + 1}. ${item.condition}</span>
+                            <span class="urgency-badge urgency-${item.result.urgency.toLowerCase()}">${item.result.urgency}</span>
+                        </div>
+                    `;
+                });
+                html += '</div>';
+            }
+
+            container.innerHTML = html;
+        }
+
+        // Reset form
+        function resetForm() {
+            // Reset all checkboxes
+            document.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.checked = false);
+            
+            // Reset select
+            document.getElementById('chestPain').value = '';
+
+            // Clear results
+            document.getElementById('original-results').innerHTML = '<div class="no-results">No conditions detected</div>';
+            document.getElementById('enhanced-results').innerHTML = '<div class="no-results">No conditions detected</div>';
+
+            // Disable results tabs
+            document.getElementById('tab-results').disabled = true;
+            document.getElementById('tab-insights').disabled = true;
+
+            // Switch to input tab
+            switchTab(0);
+
+            analysisResults = null;
+        }
+
+        // Load preset
+        function loadPreset(preset) {
+            resetForm();
+
+            switch (preset) {
+                case 'heartAttack':
+                    document.getElementById('chestPain').value = 'crushing';
+                    document.getElementById('painRadiatingArm').checked = true;
+                    document.getElementById('shortnessOfBreath').checked = true;
+                    document.getElementById('nausea').checked = true;
+                    document.getElementById('sweating').checked = true;
+                    break;
+                case 'heartFailure':
+                    document.getElementById('shortnessOfBreath').checked = true;
+                    document.getElementById('fatigue').checked = true;
+                    document.getElementById('swellingAnklesFeetLegs').checked = true;
+                    document.getElementById('persistentCough').checked = true;
+                    document.getElementById('coughWithWhitePinkMucus').checked = true;
+                    break;
+                case 'atrialFib':
+                    document.getElementById('palpitations').checked = true;
+                    document.getElementById('racingHeartbeat').checked = true;
+                    document.getElementById('dizziness').checked = true;
+                    document.getElementById('irregularRapidHeartbeat').checked = true;
+                    break;
+                case 'pulmonaryEdema':
+                    document.getElementById('suddenSevereShortness').checked = true;
+                    document.getElementById('coughingUpPinkFrothyMucus').checked = true;
+                    document.getElementById('sweating').checked = true;
+                    break;
+            }
+        }
+    </script>
+</body>
+</html>
